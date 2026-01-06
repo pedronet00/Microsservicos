@@ -1,0 +1,45 @@
+version: "3.9"
+
+services:
+    sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        container_name: sqlserver
+        environment:
+            SA_PASSWORD: "Senhaforte123"
+            ACCEPT_EULA: "Y"
+        ports:
+            - "1433:1433"
+        volumes:
+            - sqlserverdata:/var/opt/mssql
+        networks:
+            - microsservicos
+
+    produtos-api:
+        build:
+          context: .
+          dockerfile: Produtos.API/Dockerfile
+        container_name: produtos-api
+        ports:
+          - "5001:8080"
+        depends_on:
+          - sqlserver
+        networks:
+          - microsservicos
+
+    pedidos-api:
+        build:
+          context: .
+          dockerfile: Pedidos.API/Dockerfile
+        container_name: pedidos-api
+        ports:
+          - "5002:8080"
+        depends_on:
+          - sqlserver
+        networks:
+          - microsservicos
+volumes:
+    sqlserverdata:
+    
+networks:
+    microsservicos:
+        driver: bridge
