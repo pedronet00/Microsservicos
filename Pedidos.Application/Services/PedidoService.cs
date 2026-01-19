@@ -53,26 +53,37 @@ public class PedidoService : IPedidoService
 
         foreach (var item in dto.Itens)
         {
-            // 🔴 Busca no microsserviço de produtos
             var produto = await _produtosHttpClient.GetProdutoAsync(item.ProdutoId);
 
             if (produto == null)
                 throw new Exception($"Produto {item.ProdutoId} não encontrado");
 
+            var temEstoque = await _produtosHttpClient
+                .ValidarEstoqueAsync(item.ProdutoId, item.Quantidade);
+
+            if (!temEstoque)
+                throw new Exception($"Estoque insuficiente para o produto {produto.Nome}");
+
             pedido.Itens.Add(new PedidoItem
             {
                 Id = Guid.NewGuid(),
                 ProdutoId = produto.Id,
-                NomeProduto = produto.Nome,          // 🔴 snapshot obrigatório
-                PrecoUnitario = produto.Preco,       // 🔴 snapshot obrigatório
+                NomeProduto = produto.Nome,      // snapshot
+                PrecoUnitario = produto.Preco,   // snapshot
                 Quantidade = item.Quantidade
             });
         }
 
-        // 🔴 cálculo no domínio de pedidos
         pedido.ValorTotal = pedido.Itens.Sum(i => i.Subtotal);
 
         await _repository.AddAsync(pedido);
+
+        foreach (var item in pedido.Itens)
+        {
+            await _produtosHttpClient
+                .DebitarEstoqueAsync(item.ProdutoId, item.Quantidade);
+        }
+
         await _uow.CommitAsync();
 
         return _mapper.Map<PedidoViewModel>(pedido);

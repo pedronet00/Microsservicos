@@ -83,4 +83,36 @@ public class ProdutoService : IProdutoService
         return _mapper.Map<ProdutoViewModel>(entity);
     }
 
+    public async Task<ProdutoViewModel> DebitarEstoque(int produtoId, int quantidadeDebitada)
+    {
+        var produto = await _repo.GetByIdAsync(produtoId);
+
+        produto.Estoque = produto.Estoque - quantidadeDebitada;
+
+        //await _repo.UpdateAsync(produto);
+
+        await _uow.CommitAsync();
+
+        var vm = _mapper.Map<ProdutoViewModel>(produto);
+
+        return vm;
+    }
+
+    public async Task<bool> ValidarEstoque(int produtoId, int quantidadeSolicitada)
+    {
+        var produto = await _repo.GetByIdAsync(produtoId);
+
+        if (produto == null)
+        {
+            throw new Exception("Produto não existe.");
+            return false;
+        }
+
+        if(produto.Estoque >= quantidadeSolicitada)
+        {
+            return true;
+        }
+
+        return false;
+    }
 }

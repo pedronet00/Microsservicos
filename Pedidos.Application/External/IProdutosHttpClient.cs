@@ -10,4 +10,7 @@ namespace Pedidos.Application.External;
 public interface IProdutosHttpClient
 {
     Task<ProdutoResponse?> GetProdutoAsync(int produtoId);
+    Task<bool> ValidarEstoqueAsync(int produtoId, int quantidadeSolicitada);
+    Task<ProdutoResponse?> DebitarEstoqueAsync(int produtoId, int quantidadeDebitada);
 }
+

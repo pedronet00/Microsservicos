@@ -20,4 +20,8 @@ public interface IProdutoService
     Task<ProdutoViewModel> UpdateAsync (ProdutoDTO produto);
 
     Task<bool> DeleteAsync(int id);
+
+    Task<bool> ValidarEstoque(int produtoId, int quantidadeSolicitada);
+
+    Task<ProdutoViewModel> DebitarEstoque(int produtoId, int quantidadeDebitada);
 }

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Produtos.Application.DTO;
+using Produtos.Application.DTO.External;
 using Produtos.Application.Interfaces;
 
 namespace Produtos.API.Controllers;
@@ -58,6 +59,27 @@ public class ProdutoController : ControllerBase
         if (!result)
             return NotFound();
         return NoContent();
+    }
+
+    [HttpGet]
+    [Route("ValidarEstoquePedido")]
+    
+    public async Task<IActionResult> ValidarEstoque([FromQuery] int produtoId, int quantidadeSolicitada)
+    {
+        var result = await _service.ValidarEstoque(produtoId, quantidadeSolicitada);
+
+        return new JsonResult(result);
+    }
+
+    [HttpPost("debitar-estoque")]
+    public async Task<IActionResult> DebitarEstoque([FromBody] DebitarEstoqueRequest request)
+    {
+        var result = await _service.DebitarEstoque(
+            request.ProdutoId,
+            request.QuantidadeDebitada
+        );
+
+        return Ok(result);
     }
 
 }
